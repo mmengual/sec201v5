@@ -1,0 +1,35 @@
+defaultNamespace: cattle-neuvector-system
+helm:
+  chart: neuvector
+  repo: https://raw.githubusercontent.com/rancher/charts/release-v2.15
+  version: "110.0.1+up2.11.1"
+  force: true
+  takeOwnership: true
+  valuesFiles:
+    - values.yaml
+targets:
+  - clusterSelector:
+      matchLabels:
+        needs-security: "true"
+dependsOn:
+  - name: security-with-storage-security-crd        
+  - name: security-with-storage-storage-longhorn-app
+labels:
+  provides: neuvector
+diff:
+  comparePatches:
+  - apiVersion: v1
+    kind: Secret
+    name: neuvector-internal-certs
+    operations:
+    - {"op": "remove", "path": "/data"}
+  - apiVersion: coordination.k8s.io/v1
+    kind: Lease
+    operations:
+    - {"op": "remove", "path": "/spec/leaseTransitions"}
+  - apiVersion: batch/v1
+    kind: CronJob
+    name: neuvector-cert-upgrader-pod
+    operations:
+    - {"op": "remove", "path": "/metadata/annotations/cert-upgrader-uid"}
+

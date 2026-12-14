@@ -1,0 +1,48 @@
+defaultNamespace: longhorn-system
+
+targets:
+  - clusterSelector:
+      matchLabels:
+        needs-security: "true"
+
+dependsOn:
+  - name: security-with-storage-storage-longhorn-crd 
+
+helm:
+  repo: https://raw.githubusercontent.com/rancher/charts/release-v2.15
+  chart: longhorn
+  version: 110.0.0+up1.11.3           #109.3.1+up1.11.2
+  releaseName: longhorn
+  waitForJobs: true
+  values:
+    global:
+      cattle:
+        systemDefaultRegistry: registry.rancher.com
+    persistence:
+      defaultClassReplicaCount: 1
+    csi:
+      attacherReplicaCount: 1
+      provisionerReplicaCount: 1
+      resizerReplicaCount: 1
+      snapshotterReplicaCount: 1
+    longhornUI:
+      replicas: 1
+
+diff:
+  comparePatches:
+  - apiVersion: apiextensions.k8s.io/v1
+    kind: CustomResourceDefinition
+    name: engineimages.longhorn.io
+    operations:
+    - {"op": "replace", "path": "/status"}
+  - apiVersion: apiextensions.k8s.io/v1
+    kind: CustomResourceDefinition
+    name: nodes.longhorn.io
+    operations:
+    - {"op": "replace", "path": "/status"}
+  - apiVersion: apiextensions.k8s.io/v1
+    kind: CustomResourceDefinition
+    name: volumes.longhorn.io
+    operations:
+    - {"op": "replace", "path": "/status"}
+
